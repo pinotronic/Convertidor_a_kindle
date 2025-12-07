@@ -1,0 +1,800 @@
+Convertidor y reparador de eBooks para Kindle
+1. Objetivos del proyecto
+
+Esta aplicación de escritorio en Python tiene como objetivo:
+
+Convertir documentos de distintos formatos (DOCX, FB2, EPUB, TXT) a eBooks compatibles con Kindle.
+
+Reparar y optimizar eBooks existentes (principalmente EPUB) para que se vean correctamente en dispositivos Kindle.
+
+Ofrecer una interfaz gráfica sencilla para usuarios no técnicos y, al mismo tiempo, opciones avanzadas para usuarios avanzados.
+
+Mantener un alto nivel de calidad de código, con pruebas automatizadas para todas las funciones y módulos.
+
+2. Alcance funcional
+2.1. Formatos soportados
+2.1.1. Formatos de entrada (origen)
+
+La aplicación podrá leer y convertir los siguientes tipos de archivo:
+
+DOCX (Microsoft Word moderno)
+
+TXT (texto plano)
+
+FB2 (FictionBook 2.0)
+
+EPUB
+
+En total: 4 tipos de archivo de entrada.
+
+2.1.2. Formatos de salida (destino)
+
+La aplicación generará:
+
+EPUB optimizado para Kindle (salida base).
+
+AZW3 (formato Kindle) usando una herramienta externa (por ejemplo, Calibre).
+
+En total: 2 tipos de archivo de salida.
+
+2.1.3. Rutas de conversión
+
+Para cada tipo de entrada, se soportan estas conversiones:
+
+DOCX → EPUB-Kindle / AZW3
+
+TXT → EPUB-Kindle / AZW3
+
+FB2 → EPUB-Kindle / AZW3
+
+EPUB → EPUB-Kindle (reformateado/optimizado) / AZW3
+
+Esto da lugar a 8 rutas de conversión posibles.
+
+2.2. Funcionalidades principales
+
+Conversión a Kindle
+
+Importar uno o varios archivos DOCX, TXT, FB2 o EPUB.
+
+Seleccionar formato de salida: EPUB optimizado para Kindle y/o AZW3.
+
+Configurar opciones básicas (tamaño de fuente base, márgenes, modelo de Kindle preferido).
+
+Configurar opciones avanzadas (detección de capítulos, limpieza de estilos, tratamiento de imágenes, metadatos).
+
+Reparación de eBooks (EPUB)
+
+Cargar EPUB existente.
+
+Analizar estructura: portada, capítulos, recursos, tabla de contenidos.
+
+Analizar y editar metadatos (título, autor, idioma, etc.).
+
+Proponer y aplicar reparaciones:
+
+Normalización de metadatos.
+
+Reconstrucción de tabla de contenidos.
+
+Limpieza de CSS y estilos inline.
+
+Ajuste de estructura de capítulos (cuando sea posible).
+
+Validar el EPUB final (opcionalmente usando una herramienta externa).
+
+2.3. Funcionalidades secundarias
+
+Cola de trabajos e historial
+
+Listado de conversiones y reparaciones realizadas.
+
+Estado (Pendiente, En proceso, OK, Error).
+
+Acciones rápidas (abrir carpeta de salida, ver log, reintentar).
+
+Configuración
+
+Rutas a herramientas externas (Calibre, validador EPUB).
+
+Carpeta de salida por defecto.
+
+Perfiles de conversión (con diferencias de márgenes, tamaños de letra, etc.).
+
+Opciones generales de la aplicación.
+
+Ayuda / Acerca de
+
+Guía rápida de uso.
+
+FAQ básica.
+
+Información de versión, licencia y autoría.
+
+3. Requisitos técnicos
+3.1. Lenguaje y entorno
+
+Lenguaje: Python 3.x (por ejemplo, versión mínima 3.10).
+
+Entorno: aplicación de escritorio standalone (ejecutada localmente).
+
+Plataformas objetivo: Windows, Linux, macOS.
+
+3.2. Bibliotecas y herramientas
+
+GUI
+
+Framework recomendado: PyQt6 / PySide6 (o similar).
+
+Alternativa: Tkinter (menos potente visualmente, pero estándar).
+
+Procesamiento de formatos
+
+Adaptadores de entrada para:
+
+DOCX.
+
+TXT.
+
+FB2.
+
+EPUB.
+
+Builder único de EPUB:
+
+Creación y modificación de estructuras EPUB (OPF, NCX, nav, HTML, CSS).
+
+Reparación EPUB:
+
+Manipulación de HTML y CSS.
+
+Actualización de metadatos y tabla de contenidos.
+
+Herramientas externas (opcional)
+
+Calibre (ebook-convert) para convertir EPUB → AZW3.
+
+Validador EPUB (por ejemplo, epubcheck) para validaciones formales.
+
+Testing
+
+Framework de pruebas (por ejemplo, pytest).
+
+Herramientas de cobertura y análisis estático.
+
+4. Arquitectura general
+
+La arquitectura se basa en capas y adaptadores:
+
+Capa de dominio (core)
+
+Contiene la lógica de negocio:
+
+Adaptadores de entrada (DOCX, TXT, FB2, EPUB).
+
+Modelo interno de libro.
+
+Builder de EPUB.
+
+Lógica de reparación y validación.
+
+Capa de infraestructura (infra)
+
+Acceso a sistema de archivos.
+
+Configuración y perfiles.
+
+Logging.
+
+Integración con herramientas externas.
+
+Capa de interfaz gráfica (gui)
+
+Ventana principal y pestañas:
+
+Convertir.
+
+Reparar.
+
+Cola/Historial.
+
+Configuración.
+
+Ayuda.
+
+Esta capa orquesta la lógica del dominio sin contener reglas de negocio.
+
+Capa de CLI (cli, opcional)
+
+Interfaz de línea de comandos para uso avanzado, automatizaciones y pruebas de extremo a extremo.
+
+Capa de pruebas (tests)
+
+Pruebas unitarias por módulo.
+
+Pruebas de integración y de sistema.
+
+5. Estructura propuesta de carpetas
+project_root/
+  app/
+    __init__.py
+    core/                # Capa de dominio
+      __init__.py
+      models/
+        __init__.py
+        book_models.py
+        metadata_models.py
+      input_adapters/
+        __init__.py
+        docx_input_adapter.py
+        txt_input_adapter.py
+        fb2_input_adapter.py
+        epub_input_adapter.py
+      epub_builder/
+        __init__.py
+        epub_builder.py
+      repair/
+        __init__.py
+        epub_loader.py
+        epub_metadata.py
+        epub_toc.py
+        epub_css_cleanup.py
+        epub_validator.py
+      kindle_output/
+        __init__.py
+        kindle_epub_profile.py
+        azw3_converter.py
+    infra/              # Capa de infraestructura
+      __init__.py
+      filesystem.py
+      config.py
+      logging_utils.py
+      external_tools.py
+      profiles.py
+    gui/                # Capa de interfaz de usuario
+      __init__.py
+      main_window.py
+      convert_tab.py
+      repair_tab.py
+      jobs_tab.py
+      settings_tab.py
+      help_tab.py
+    cli/
+      __init__.py
+      main_cli.py       # Opcional
+  tests/
+    __init__.py
+    core/
+      test_book_models.py
+      test_metadata_models.py
+      test_docx_input_adapter.py
+      test_txt_input_adapter.py
+      test_fb2_input_adapter.py
+      test_epub_input_adapter.py
+      test_epub_builder.py
+      test_epub_loader.py
+      test_epub_metadata.py
+      test_epub_toc.py
+      test_epub_css_cleanup.py
+      test_epub_validator.py
+      test_kindle_epub_profile.py
+      test_azw3_converter.py
+    infra/
+      test_filesystem.py
+      test_config.py
+      test_logging_utils.py
+      test_external_tools.py
+      test_profiles.py
+    gui/
+      test_convert_tab.py
+      test_repair_tab.py
+      test_jobs_tab.py
+      test_settings_tab.py
+      test_help_tab.py
+    cli/
+      test_main_cli.py
+  examples/
+    input_docs/
+    input_epubs/
+    expected_outputs/
+  scripts/
+    run_app.py
+    run_tests.py
+  requirements.txt
+  README.md
+
+6. Definición de módulos y responsabilidades
+6.1. Modelos (core.models)
+book_models.py
+
+Representación interna de un libro:
+
+Capítulos, secciones.
+
+Contenido HTML o texto estructurado.
+
+Recursos (imágenes, estilos).
+
+Debe ser independiente del formato de entrada:
+
+Mismo modelo para DOCX, TXT, FB2 y EPUB.
+
+metadata_models.py
+
+Representar metadatos:
+
+Título, autor(es), idioma, identificadores, fecha de publicación, editorial, etc.
+
+Incluir reglas y validaciones:
+
+Idioma obligatorio.
+
+Título no vacío.
+
+Normalización de espacios, etc.
+
+6.2. Adaptadores de entrada (core.input_adapters)
+
+Todos los adaptadores deben exponer la misma interfaz: reciben una ruta de archivo y devuelven un Book y sus metadatos.
+
+docx_input_adapter.py
+
+Leer archivo DOCX.
+
+Extraer texto, encabezados (para detectar capítulos), imágenes.
+
+Crear instancia de Book con capítulos y recursos.
+
+Crear instancia de metadatos a partir de propiedades del documento, si existen.
+
+txt_input_adapter.py
+
+Leer archivo TXT (codificaciones habituales).
+
+Aplicar reglas de detección de capítulos:
+
+Por patrones (ej. líneas que match “Capítulo X”, etc.).
+
+Crear Book basado en el texto plano estructurado.
+
+Generar metadatos por defecto (permitir que usuario los ajuste luego).
+
+fb2_input_adapter.py
+
+Analizar archivo FB2 (XML).
+
+Extraer secciones, encabezados, cuerpo del texto, metadatos e imágenes.
+
+Convertir la estructura FB2 al modelo Book y metadatos internos.
+
+epub_input_adapter.py
+
+Cargar EPUB existente (reutilizando epub_loader cuando tenga sentido).
+
+Mapear estructura del EPUB a Book:
+
+Capítulos en orden lógico.
+
+Recursos.
+
+Convertir metadatos internos del EPUB a metadata_models.
+
+6.3. Builder de EPUB (core.epub_builder)
+epub_builder.py
+
+Recibir un Book y una instancia de metadatos, junto con opciones de usuario.
+
+Generar:
+
+Estructura de archivos EPUB (XHTML/HTML, CSS, imágenes).
+
+Archivo de empaquetado (OPF, NCX/nav, etc.).
+
+Aplicar perfil “EPUB optimizado para Kindle”:
+
+Hojas de estilo con tamaños de fuente y márgenes adecuados.
+
+Evitar prácticas problemáticas (fuentes incrustadas innecesarias, etc.).
+
+6.4. Reparación (core.repair)
+epub_loader.py
+
+Cargar un archivo EPUB desde disco.
+
+Listar:
+
+Capítulos.
+
+Recursos (imágenes, estilos).
+
+Metadatos.
+
+Exponer esta información a otros módulos y a la GUI.
+
+epub_metadata.py
+
+Leer y escribir metadatos del EPUB.
+
+Proporcionar funciones como:
+
+Normalizar metadatos.
+
+Rellenar campos ausentes con valores razonables.
+
+epub_toc.py
+
+Leer la tabla de contenidos existente.
+
+Detectar inconsistencias o ausencia.
+
+Reconstruir TOC a partir de la estructura de capítulos, si es necesario.
+
+epub_css_cleanup.py
+
+Analizar hojas de estilo y estilos inline.
+
+Quitar estilos problemáticos (tamaños extremos, fuentes raras).
+
+Unificar tipografía y tamaño base según opciones del usuario.
+
+epub_validator.py
+
+Verificar consistencia interna del EPUB:
+
+Referencias a recursos.
+
+Archivos listados en manifest, etc.
+
+Opcional: ejecutar un validador externo y traducir los resultados a mensajes entendibles.
+
+6.5. Salida Kindle (core.kindle_output)
+kindle_epub_profile.py
+
+Definir ajustes específicos para “EPUB optimizado para Kindle”:
+
+CSS base.
+
+Configuraciones de márgenes y tamaño de letra.
+
+Posibles ajustes según modelo de Kindle seleccionado por el usuario.
+
+azw3_converter.py
+
+Recibir ruta a un EPUB y opciones de conversión.
+
+Invocar herramienta externa (por ejemplo, Calibre) para generar un AZW3.
+
+Gestionar errores (herramienta no encontrada, error de conversión, etc.).
+
+6.6. Infraestructura (infra)
+filesystem.py
+
+Leer y escribir archivos de forma centralizada.
+
+Gestionar rutas de entrada y salida.
+
+Evitar sobrescribir archivos existentes (usar sufijos, carpetas específicas).
+
+config.py
+
+Cargar y guardar configuración:
+
+Rutas a herramientas externas.
+
+Carpeta de salida por defecto.
+
+Preferencias y opciones generales.
+
+logging_utils.py
+
+Configurar sistema de logging.
+
+Proporcionar funciones para registrar eventos importantes:
+
+Inicio/fin de una conversión.
+
+Errores.
+
+Avisos.
+
+external_tools.py
+
+Detección de herramientas externas instaladas.
+
+Ejecución controlada de comandos (Calibre, validador EPUB).
+
+Manejo de timeouts y errores.
+
+profiles.py
+
+Definir estructura de “perfil de conversión”.
+
+Cargar y guardar perfiles personalizados del usuario.
+
+6.7. GUI (gui)
+main_window.py
+
+Ventana principal.
+
+Gestión de pestañas (Convertir, Reparar, Cola, Configuración, Ayuda).
+
+Barra de estado, menús, atajos básicos.
+
+convert_tab.py
+
+Pestaña para conversión:
+
+Lista de archivos con columnas: nombre, tipo, estado, salida.
+
+Soporte de drag & drop.
+
+Selección de formato de salida (EPUB / AZW3).
+
+Opciones básicas y panel de opciones avanzadas.
+
+Barra de progreso y log.
+
+repair_tab.py
+
+Pestaña para reparación de EPUB:
+
+Selección de archivo EPUB.
+
+Resumen de metadatos y estructura.
+
+Panel de opciones de reparación (checkboxes).
+
+Análisis y vista previa de cambios.
+
+Botón para aplicar reparaciones y guardar como nuevo archivo.
+
+jobs_tab.py
+
+Pestaña de cola e historial:
+
+Listado de trabajos pasados.
+
+Filtros (por fecha, tipo, estado).
+
+Acciones: abrir carpeta, ver log, reintentar.
+
+settings_tab.py
+
+Pestaña de configuración:
+
+Rutas de herramientas externas.
+
+Carpetas por defecto.
+
+Gestión de perfiles de conversión.
+
+Opciones de apariencia básicas.
+
+help_tab.py
+
+Pestaña de ayuda y acerca de:
+
+Guía rápida de uso de la app.
+
+FAQ común.
+
+Versión y créditos.
+
+6.8. CLI opcional (cli.main_cli.py)
+
+Comandos principales:
+
+convert para convertir archivos desde consola.
+
+repair para reparar EPUBs desde consola.
+
+Pensado para automatizaciones y pruebas end-to-end.
+
+7. Flujos de uso
+7.1. Conversión desde la GUI
+
+Usuario abre pestaña Convertir.
+
+Añade archivos (DOCX, TXT, FB2, EPUB) mediante botón o drag & drop.
+
+Selecciona formato de salida (EPUB optimizado y/o AZW3).
+
+Ajusta opciones básicas o avanzadas si lo desea.
+
+Pulsa Convertir.
+
+La app:
+
+Detecta el formato de cada archivo.
+
+Usa el adaptador de entrada correspondiente.
+
+Normaliza al modelo Book.
+
+Genera EPUB y, si aplica, AZW3.
+
+Registra el resultado en la cola de trabajos.
+
+El usuario ve resultados y abre la carpeta de salida si lo necesita.
+
+7.2. Reparación de EPUB
+
+Usuario abre pestaña Reparar.
+
+Selecciona un archivo EPUB.
+
+La app:
+
+Carga y analiza el EPUB.
+
+Muestra metadatos, estructura, tabla de contenidos.
+
+Usuario activa/desactiva opciones de reparación.
+
+Pulsa Analizar para ver cambios sugeridos.
+
+Revisa el resumen y confirma con Aplicar.
+
+La app genera un nuevo EPUB corregido y lo registra en el historial.
+
+8. Estrategia de pruebas
+8.1. Objetivo
+
+Todas las funciones públicas y módulos del proyecto deben tener pruebas asociadas.
+
+Se cubren:
+
+Casos normales.
+
+Casos límite.
+
+Errores esperados.
+
+8.2. Tipos de pruebas
+
+Pruebas unitarias
+
+Un archivo test_*.py por módulo.
+
+Verifican comportamiento de funciones aisladas (por ejemplo, cada adaptador de entrada).
+
+Pruebas de integración
+
+Verifican la interacción entre varios módulos:
+
+Adaptador de entrada → modelo interno → builder de EPUB.
+
+Incluyen ejemplos reales (DOCX, TXT, FB2, EPUB) en examples/.
+
+Pruebas de integración con herramientas externas
+
+Se ejecutan solo si dichas herramientas están disponibles.
+
+Validan que los comandos se lanzan correctamente y que los resultados se interpretan bien.
+
+Pruebas de GUI
+
+Focalizadas en la lógica de cada pestaña (no en el framework gráfico en sí).
+
+Verifican que:
+
+Los datos se cargan y muestran correctamente.
+
+Se invoca la capa de dominio con los parámetros adecuados.
+
+8.3. Organización de tests
+
+Mismo árbol de directorios que app/, pero bajo tests/.
+
+Fixtures compartidas:
+
+Directorios temporales para salidas.
+
+Archivos de ejemplo para cada formato (DOCX, TXT, FB2, EPUB).
+
+8.4. Métricas de calidad
+
+Cobertura de código:
+
+Objetivo alto en core e infra.
+
+Análisis estático:
+
+Uso de linter.
+
+Formateador automático.
+
+9. Plan de implementación por iteraciones
+
+Iteración 1: modelos y adaptador TXT
+
+Implementar Book y modelos de metadatos.
+
+Implementar txt_input_adapter.
+
+Implementar builder básico de EPUB.
+
+Añadir pruebas unitarias para estos módulos.
+
+Iteración 2: adaptadores DOCX y FB2
+
+Implementar docx_input_adapter.
+
+Implementar fb2_input_adapter.
+
+Añadir pruebas unitarias e integrales con archivos de ejemplo.
+
+Iteración 3: adaptador EPUB y reparación básica
+
+Implementar epub_input_adapter.
+
+Implementar epub_loader y epub_metadata.
+
+Añadir pruebas de carga y modificación de metadatos.
+
+Iteración 4: reparación avanzada
+
+Implementar epub_toc, epub_css_cleanup, epub_validator.
+
+Añadir pruebas unitarias e integrales de reparación.
+
+Iteración 5: salida Kindle
+
+Implementar kindle_epub_profile (perfil EPUB).
+
+Integrar azw3_converter con herramientas externas (si se usan).
+
+Añadir pruebas de conversión a AZW3 (opcionales si no hay entorno externo).
+
+Iteración 6: infraestructura
+
+Implementar filesystem, config, logging_utils, external_tools, profiles.
+
+Añadir pruebas unitarias.
+
+Iteración 7: GUI
+
+Implementar main_window y convert_tab.
+
+Implementar repair_tab, jobs_tab, settings_tab, help_tab.
+
+Añadir pruebas de la lógica de GUI.
+
+Iteración 8: pulido y documentación
+
+Mejorar mensajes de error y UX.
+
+Completar README de usuario final.
+
+Ajustar configuración y perfiles por defecto.
+
+10. Checklist de implementación
+- [ ] Definir versión mínima de Python y librerías concretas
+- [ ] Crear estructura de carpetas base del proyecto
+- [ ] Implementar modelos internos de libro y metadatos
+- [ ] Implementar adaptador TXT → modelo interno
+- [ ] Implementar adaptador DOCX → modelo interno
+- [ ] Implementar adaptador FB2 → modelo interno
+- [ ] Implementar adaptador EPUB → modelo interno
+- [ ] Implementar builder de EPUB optimizado para Kindle
+- [ ] Implementar módulo kindle_epub_profile
+- [ ] Implementar módulo azw3_converter (integración externa)
+- [ ] Implementar carga y análisis de EPUB (epub_loader)
+- [ ] Implementar gestión de metadatos EPUB (epub_metadata)
+- [ ] Implementar gestión de tabla de contenidos EPUB (epub_toc)
+- [ ] Implementar limpieza de CSS y estilos (epub_css_cleanup)
+- [ ] Implementar validación de EPUB (epub_validator)
+- [ ] Implementar infraestructura de filesystem, config, logging y external_tools
+- [ ] Implementar gestión de perfiles de conversión (profiles)
+- [ ] Implementar GUI: ventana principal y pestaña Convertir
+- [ ] Implementar GUI: pestaña Reparar
+- [ ] Implementar GUI: pestaña Cola/Historial
+- [ ] Implementar GUI: pestaña Configuración
+- [ ] Implementar GUI: pestaña Ayuda
+- [ ] Implementar CLI opcional para conversión y reparación
+- [ ] Crear tests unitarios para todos los módulos de core
+- [ ] Crear tests unitarios para todos los módulos de infra
+- [ ] Crear tests para la lógica de las pestañas de GUI
+- [ ] Crear tests de integración (tubería completa desde archivos de ejemplo)
+- [ ] Configurar linter, formateador y medición de cobertura
+- [ ] Documentar instrucciones de instalación y uso final
